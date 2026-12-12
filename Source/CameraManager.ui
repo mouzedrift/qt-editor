@@ -264,9 +264,9 @@
        </property>
       </widget>
      </item>
-     <item alignment="Qt::AlignBottom">
-      <widget class="QSpinBox" name="spnCameraId"/>
-     </item>
+      <item alignment="Qt::AlignBottom">
+       <widget class="QSpinBox" name="spnCameraId"/>
+      </item>
      <item alignment="Qt::AlignBottom">
       <widget class="QDialogButtonBox" name="buttonBox">
        <property name="sizePolicy">

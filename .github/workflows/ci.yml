@@ -8,7 +8,7 @@ env:
 
 jobs:
   build-windows32:
-    runs-on: windows-latest
+    runs-on: windows-2022
     name: Windows32
 
     steps:
@@ -41,7 +41,7 @@ jobs:
         path: build\${{ env.CONFIGURATION }}\deploy
 
   build-windows64:
-    runs-on: windows-latest
+    runs-on: windows-2022
     name: Windows64
   
     steps:

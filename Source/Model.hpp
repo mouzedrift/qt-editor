@@ -156,6 +156,12 @@ struct Camera final
     };
     CameraImageAndLayers mCameraImageandLayers;
 
+    // Opt-in (Camera Manager checkbox) to bake a prototype background for
+    // this camera on export to .lvl. Only applies while the camera has no
+    // real image. The baked image is never stored in the model or the .json:
+    // it exists only in the exported .lvl (see GeneratedCameraBackground).
+    bool mGenerateBackground = false;
+
 };
 using UP_Camera = std::unique_ptr<Camera>;
 
@@ -302,6 +308,11 @@ struct MapInfo final
     std::vector<std::string> mHintFlyMessages;
 };
 
+// Camera names encode lvl+path+cam id, e.g. "R1P20C15" (8 chars). The cam id
+// portion (0-99) is what CameraManager/GeneratedCameraBackground allocate.
+std::string CameraNameFromId(const MapInfo& mapInfo, int camId);
+int CamIdFromCamName(const std::string& camName);
+
 class Model final
 {
 public:
@@ -343,6 +354,11 @@ public:
     }
 
     std::vector<UP_CollisionObject>& CollisionItems()
+    {
+        return mCollisions;
+    }
+
+    const std::vector<UP_CollisionObject>& CollisionItems() const
     {
         return mCollisions;
     }

@@ -9,6 +9,7 @@
 #include "Model.hpp"
 #include <QUndoCommand>
 #include "DeleteItemsCommand.hpp"
+#include "GeneratedCameraBackground.hpp"
 
 EditorGraphicsScene::EditorGraphicsScene(EditorTab* pTab)
     : mTab(pTab)
@@ -160,6 +161,19 @@ void EditorGraphicsScene::mousePressEvent(QGraphicsSceneMouseEvent* pEvent)
 
     if (pEvent->button() == Qt::LeftButton)
     {
+        // Clicking the "generate background" checkbox painted on an empty
+        // camera toggles baking for that camera instead of starting a
+        // selection/drag.
+        if (auto* pCamItem = qgraphicsitem_cast<CameraGraphicsItem*>(itemAt(pEvent->scenePos(), QTransform())))
+        {
+            if (pCamItem->IsEmptyCamera() && pCamItem->GenerateBackgroundHitRect().contains(pEvent->scenePos()))
+            {
+                mTab->AddCommand(new SetGenerateBackgroundCommand(pCamItem));
+                pEvent->accept();
+                return;
+            }
+        }
+
         mLeftButtonDown = true;
 
         qDebug() << "left press";
@@ -191,6 +205,16 @@ void EditorGraphicsScene::mousePressEvent(QGraphicsSceneMouseEvent* pEvent)
 
 void EditorGraphicsScene::mouseMoveEvent(QGraphicsSceneMouseEvent* pEvent)
 {
+    if (!mLeftButtonDown && !views().isEmpty())
+    {
+        bool overCheckBox = false;
+        if (auto* pCamItem = qgraphicsitem_cast<CameraGraphicsItem*>(itemAt(pEvent->scenePos(), QTransform())))
+        {
+            overCheckBox = pCamItem->IsEmptyCamera() && pCamItem->GenerateBackgroundHitRect().contains(pEvent->scenePos());
+        }
+        views().first()->setCursor(overCheckBox ? Qt::PointingHandCursor : Qt::ArrowCursor);
+    }
+
     QGraphicsScene::mouseMoveEvent(pEvent);
 }
 

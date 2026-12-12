@@ -30,35 +30,6 @@ static std::string PixmapToBase64PngString(QPixmap img)
     return bytes.toBase64().toStdString();
 }
 
-static std::string CameraNameFromId(Model& model, int camId)
-{
-    std::string lvl = model.GetMapInfo().mPathBnd.substr(0, 2);
-    std::string path = std::to_string(model.GetMapInfo().mPathId);
-    if (path.length() != 2)
-    {
-        path = "0" + path;
-    }
-
-    std::string strCamId = std::to_string(camId);
-    if (strCamId.length() != 2)
-    {
-        strCamId = "0" + strCamId;
-    }
-
-    return lvl + "P" + path + "C" + strCamId;
-}
-
-static int CamIdFromCamName(const std::string camName)
-{
-    if (camName.empty())
-    {
-        return -1;
-    }
-    std::string strCamId = camName.substr(6, 2);
-
-    return QString(strCamId.c_str()).toInt();
-}
-
 enum TabImageIdx
 {
     Main = 0,
@@ -399,9 +370,10 @@ CameraManager::CameraManager(QWidget *parent, EditorTab* pParentTab, const QPoin
                     ui->lstCameras->clearSelection();
                     pItem->setSelected(true);
                     break;
-                }
-            }
         }
+    }
+
+}
     }
 }
 
@@ -482,7 +454,7 @@ void CameraManager::CreateCamera(bool dropEvent, QPixmap img)
             return;
         }
 
-        const std::string newCamName = CameraNameFromId(mTab->GetModel(), camId);
+        const std::string newCamName = CameraNameFromId(mTab->GetModel().GetMapInfo(), camId);
         mTab->AddCommand(new NewCameraCommand(pCameraGraphicsItem, img, mTab, newCamName, camId));
 
         if (!dropEvent)
@@ -648,7 +620,7 @@ public:
         mItem->GetCamera()->mId = mNewId;
         int pathIdShifted = mTab->GetModel().GetMapInfo().mPathId * 100;
         const int id = mNewId - pathIdShifted;
-        mItem->GetCamera()->mName = CameraNameFromId(mTab->GetModel(), id);
+        mItem->GetCamera()->mName = CameraNameFromId(mTab->GetModel().GetMapInfo(), id);
         
         mTab->GetScene().update();
 
@@ -665,7 +637,7 @@ public:
         mItem->GetCamera()->mId = mOldId;
         int pathIdShifted = mTab->GetModel().GetMapInfo().mPathId * 100;
         const int id = mOldId - pathIdShifted;
-        mItem->GetCamera()->mName = CameraNameFromId(mTab->GetModel(), id);
+        mItem->GetCamera()->mName = CameraNameFromId(mTab->GetModel().GetMapInfo(), id);
 
         mTab->GetScene().update();
 

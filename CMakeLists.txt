@@ -34,12 +34,16 @@ find_package(QT NAMES Qt6 Qt5 COMPONENTS Widgets Multimedia LinguistTools REQUIR
 find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Widgets Multimedia LinguistTools REQUIRED)
 
 set(TS_FILES qt-editor_en_GB.ts qt-editor_German.ts)
+set(TS_FILES_EXISTING "")
+foreach(ts_file ${TS_FILES})
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Source/${ts_file}")
+        list(APPEND TS_FILES_EXISTING "${ts_file}")
+    endif()
+endforeach()
 
-add_subdirectory(3rdParty/libmodplug)
 add_subdirectory(3rdParty/alive_reversing/Source/Tools/relive_api)
 add_subdirectory(assets)
 
-include_directories(3rdParty/libmodplug/src)
 include_directories(3rdParty/jsonxx)
 include_directories(Source)
 
@@ -85,6 +89,8 @@ set(PROJECT_SOURCES
         Source/ExportPathDialog.cpp
         Source/Exporter.hpp
         Source/Exporter.cpp
+        Source/GeneratedCameraBackground.hpp
+        Source/GeneratedCameraBackground.cpp
         Source/ExportPathDialog.ui
         Source/PathSelectionDialog.hpp
         Source/PathSelectionDialog.cpp
@@ -102,8 +108,6 @@ set(PROJECT_SOURCES
         Source/FireWidget.hpp
         Source/AboutDialog.cpp
         Source/AboutDialog.hpp
-        Source/ModThread.cpp
-        Source/ModThread.hpp
         Source/Model.cpp
         Source/Model.hpp
         Source/ResizeableArrowItem.cpp
@@ -128,29 +132,36 @@ set(PROJECT_SOURCES
         Source/EnumProperty.cpp
         Source/EnumProperty.hpp
         Source/resources.qrc
-        ${TS_FILES}
-)
+        )
 
-if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
-    qt_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR}/Source ${TS_FILES})
-    qt_add_executable(qt-editor ${PROJECT_SOURCES} ${QM_FILES})
-else()
-    qt5_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR}/Source ${TS_FILES})
-    if(ANDROID)
-        add_library(qt-editor SHARED ${PROJECT_SOURCES} ${QM_FILES})
-    elseif(WIN32)
-        set(APP_ICON_RESOURCE_WINDOWS "${CMAKE_CURRENT_SOURCE_DIR}/Source/rsc/icons/qt-editor.rc")
+set(QM_FILES "")
+if(TS_FILES_EXISTING)
+    if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
+        qt_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR}/Source ${TS_FILES_EXISTING})
+    else()
+        qt5_create_translation(QM_FILES ${CMAKE_CURRENT_SOURCE_DIR}/Source ${TS_FILES_EXISTING})
+    endif()
+endif()
+
+if(ANDROID)
+    add_library(qt-editor SHARED ${PROJECT_SOURCES} ${QM_FILES})
+elseif(WIN32)
+    set(APP_ICON_RESOURCE_WINDOWS "${CMAKE_CURRENT_SOURCE_DIR}/Source/rsc/icons/qt-editor.rc")
+    if(MSVC)
         add_executable(qt-editor ${PROJECT_SOURCES} ${QM_FILES} ${APP_ICON_RESOURCE_WINDOWS})
     else()
-        add_executable(qt-editor ${PROJECT_SOURCES} ${QM_FILES})
+        set(CMAKE_RC_FLAGS "${CMAKE_RC_FLAGS} -I${CMAKE_CURRENT_SOURCE_DIR}/Source/rsc/icons")
+        add_executable(qt-editor ${PROJECT_SOURCES} ${QM_FILES} ${APP_ICON_RESOURCE_WINDOWS})
     endif()
+else()
+    add_executable(qt-editor ${PROJECT_SOURCES} ${QM_FILES})
 endif()
 
 if (MSVC)
 target_compile_options(qt-editor PUBLIC "/permissive-")
 endif()
 
-target_link_libraries(qt-editor PUBLIC relive_api Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Multimedia modplug jsonxx)
+target_link_libraries(qt-editor PUBLIC relive_api Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Multimedia jsonxx)
 
 set(CPACK_PACKAGE_NAME "relive-qt-editor")
 set(CPACK_PACKAGE_CONTACT "nemin@oddwords.hu")

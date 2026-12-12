@@ -52,6 +52,15 @@ static std::string ReadString(jsonxx::Object& o, const std::string& key)
     return o.get<jsonxx::String>(key);
 }
 
+static bool ReadBoolOptional(jsonxx::Object& o, const std::string& key)
+{
+    if (!o.has<jsonxx::Boolean>(key))
+    {
+        return false;
+    }
+    return o.get<jsonxx::Boolean>(key);
+}
+
 static std::string ReadStringOptional(jsonxx::Object& o, const std::string& key)
 {
     if (!o.has<jsonxx::String>(key))
@@ -290,6 +299,7 @@ void Model::LoadJsonFromString(const std::string& json)
         tmpCamera->mCameraImageandLayers.mBackgroundLayer = ReadStringOptional(camera, "background_layer");
         tmpCamera->mCameraImageandLayers.mForegroundWellLayer = ReadStringOptional(camera, "foreground_well_layer");
         tmpCamera->mCameraImageandLayers.mBackgroundWellLayer = ReadStringOptional(camera, "background_well_layer");
+        tmpCamera->mGenerateBackground = ReadBoolOptional(camera, "generate_background");
 
         if (camera.has<jsonxx::Array>("map_objects"))
         {
@@ -417,7 +427,7 @@ std::string Model::ToJson() const
     jsonxx::Array cameras;
     for (auto& camera : mCameras)
     {
-        if (!camera->mMapObjects.empty() || !camera->mCameraImageandLayers.mCameraImage.empty())
+        if (!camera->mMapObjects.empty() || !camera->mCameraImageandLayers.mCameraImage.empty() || camera->mGenerateBackground)
         {
             jsonxx::Object camObj;
             camObj << "id" << camera->mId;
@@ -428,6 +438,11 @@ std::string Model::ToJson() const
             if (!camera->mCameraImageandLayers.mCameraImage.empty())
             {
                 camObj << "image" << camera->mCameraImageandLayers.mCameraImage;
+            }
+
+            if (camera->mGenerateBackground)
+            {
+                camObj << "generate_background" << true;
             }
 
             if (!camera->mCameraImageandLayers.mForegroundLayer.empty())
@@ -550,6 +565,41 @@ void Model::CreateEmptyCameras()
                 mCameras.emplace_back(std::move(cam));
             }
         }
+    }
+}
+
+std::string CameraNameFromId(const MapInfo& mapInfo, int camId)
+{
+    std::string lvl = mapInfo.mPathBnd.substr(0, 2);
+
+    std::string path = std::to_string(mapInfo.mPathId);
+    if (path.length() == 1)
+    {
+        path = "0" + path;
+    }
+
+    std::string strCamId = std::to_string(camId);
+    if (strCamId.length() == 1)
+    {
+        strCamId = "0" + strCamId;
+    }
+
+    return lvl + "P" + path + "C" + strCamId;
+}
+
+int CamIdFromCamName(const std::string& camName)
+{
+    if (camName.length() < 8)
+    {
+        return -1;
+    }
+    try
+    {
+        return std::stoi(camName.substr(6, 2));
+    }
+    catch (...)
+    {
+        return -1;
     }
 }
 

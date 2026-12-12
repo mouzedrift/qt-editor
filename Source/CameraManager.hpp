@@ -37,10 +37,12 @@ private slots:
 
     void on_lstCameras_itemSelectionChanged();
 
+
 private:
     void SetTabImage(int idx, QPixmap img);
 
     void UpdateTabImages(CameraGraphicsItem* pItem);
+
     
     int NextFreeCamId();
 

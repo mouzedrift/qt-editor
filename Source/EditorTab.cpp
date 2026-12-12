@@ -691,6 +691,10 @@ bool EditorTab::DoSave(QString fileName)
 
 void EditorTab::Export(bool exportAndPlay)
 {
+    // Prototype backgrounds for ticked empty cameras are baked ephemerally
+    // during the .lvl export itself (see Exporter.cpp): they exist only in
+    // the exported .lvl, never in this model or its saved .json. So here we
+    // only need to make sure the tick flags are saved before exporting.
     if (!IsClean())
     {
         Save();

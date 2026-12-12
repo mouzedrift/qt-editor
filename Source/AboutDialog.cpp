@@ -7,8 +7,7 @@
 
 AboutDialog::AboutDialog(QWidget *parent) :
     QDialog(parent, Qt::WindowSystemMenuHint | Qt::WindowTitleHint | Qt::WindowCloseButtonHint),
-    ui(new Ui::AboutDialog),
-    mThread( nullptr )
+    ui(new Ui::AboutDialog)
 {
     ui->setupUi(this);
 
@@ -16,7 +15,6 @@ AboutDialog::AboutDialog(QWidget *parent) :
     FireWidget* f = new FireWidget( this );
     this->layout()->addWidget( f );
 
-    this->startMusic();
 
     this->setMaximumSize( this->size() );
     this->setMinimumSize( this->size() );
@@ -28,7 +26,6 @@ AboutDialog::AboutDialog(QWidget *parent) :
     timer->start(40);
 
     mScrollText = "                                                                                                                                                                                                 Thanks and greetz to all the supporters of the relive project. It might have taken 10 years but we are BACK ;)";
-
 }
 
 void AboutDialog::DoText()
@@ -42,27 +39,5 @@ void AboutDialog::DoText()
 
 AboutDialog::~AboutDialog()
 {
-    stopMusic();
     delete ui;
-}
-
-void AboutDialog::stopMusic()
-{
-    if ( mThread )
-    {
-        mThread->StopPlay();
-        mThread->exit( 0 );
-        mThread->wait(  );
-        delete mThread;
-        mThread = NULL;
-    }
-}
-
-void AboutDialog::startMusic()
-{
-    if ( !mThread )
-    {
-        mThread = new ModThread( ":/about/rsc/about/tune.xm" );
-        mThread->start();
-    }
 }
