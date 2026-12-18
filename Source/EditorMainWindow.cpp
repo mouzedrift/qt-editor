@@ -138,6 +138,53 @@ void EditorMainWindow::readSettings()
     {
         restoreState(m_Settings.value("windowState").toByteArray());
     }
+
+    // Default snap settings to true if not in settings
+    if (!m_Settings.contains("snapCollisionX"))
+    {
+        m_Settings.setValue("snapCollisionX", true);
+        m_ui->action_snap_collision_items_on_x->setChecked(true);
+    }
+    else
+    {
+        m_ui->action_snap_collision_items_on_x->setChecked(m_Settings.value("snapCollisionX").toBool());
+    }
+
+    if (!m_Settings.contains("snapCollisionY"))
+    {
+        m_Settings.setValue("snapCollisionY", true);
+        m_ui->action_snap_collision_objects_on_y->setChecked(true);
+    }
+    else
+    {
+        m_ui->action_snap_collision_objects_on_y->setChecked(m_Settings.value("snapCollisionY").toBool());
+    }
+
+    if (!m_Settings.contains("snapMapObjectX"))
+    {
+        m_Settings.setValue("snapMapObjectX", true);
+        m_ui->action_snap_map_objects_x->setChecked(true);
+    }
+    else
+    {
+        m_ui->action_snap_map_objects_x->setChecked(m_Settings.value("snapMapObjectX").toBool());
+    }
+
+    if (!m_Settings.contains("snapMapObjectY"))
+    {
+        m_Settings.setValue("snapMapObjectY", true);
+        m_ui->action_snap_map_objects_y->setChecked(true);
+    }
+    else
+    {
+        m_ui->action_snap_map_objects_y->setChecked(m_Settings.value("snapMapObjectY").toBool());
+    }
+
+    // Apply to global snap settings
+    mSnapSettings.CollisionSnapping().mSnapX = m_ui->action_snap_collision_items_on_x->isChecked();
+    mSnapSettings.CollisionSnapping().mSnapY = m_ui->action_snap_collision_objects_on_y->isChecked();
+    mSnapSettings.MapObjectSnapping().mSnapX = m_ui->action_snap_map_objects_x->isChecked();
+    mSnapSettings.MapObjectSnapping().mSnapY = m_ui->action_snap_map_objects_y->isChecked();
 }
 
 void EditorMainWindow::setMenuActionsEnabled(bool enable)
@@ -820,19 +867,23 @@ void EditorMainWindow::on_actionPaste_triggered()
 void EditorMainWindow::on_action_snap_collision_items_on_x_toggled(bool on)
 {
     mSnapSettings.CollisionSnapping().mSnapX = on;
+    m_Settings.setValue("snapCollisionX", on);
 }
 
 void EditorMainWindow::on_action_snap_map_objects_x_toggled(bool on)
 {
     mSnapSettings.MapObjectSnapping().mSnapX = on;
+    m_Settings.setValue("snapMapObjectX", on);
 }
 
 void EditorMainWindow::on_action_snap_collision_objects_on_y_toggled(bool on)
 {
     mSnapSettings.CollisionSnapping().mSnapY = on;
+    m_Settings.setValue("snapCollisionY", on);
 }
 
 void EditorMainWindow::on_action_snap_map_objects_y_toggled(bool on)
 {
     mSnapSettings.MapObjectSnapping().mSnapY = on;
+    m_Settings.setValue("snapMapObjectY", on);
 }

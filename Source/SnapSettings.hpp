@@ -2,8 +2,8 @@
 
 struct SnapSetting final
 {
-    bool mSnapX = false;
-    bool mSnapY = false;
+    bool mSnapX = true;
+    bool mSnapY = true;
 };
 
 class SnapSettings final

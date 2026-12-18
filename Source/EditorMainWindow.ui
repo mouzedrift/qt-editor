@@ -618,13 +618,16 @@
     <bool>true</bool>
    </property>
   </action>
-  <action name="action_snap_collision_items_on_x">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="enabled">
-    <bool>true</bool>
-   </property>
+<action name="action_snap_collision_items_on_x">
+    <property name="checkable">
+     <bool>true</bool>
+    </property>
+    <property name="checked">
+     <bool>true</bool>
+    </property>
+    <property name="enabled">
+     <bool>true</bool>
+    </property>
    <property name="icon">
     <iconset resource="resources.qrc">
      <normaloff>:/icons/rsc/icons/Snap_Line_X.png</normaloff>:/icons/rsc/icons/Snap_Line_X.png</iconset>
@@ -639,11 +642,14 @@
     <bool>true</bool>
    </property>
   </action>
-  <action name="action_snap_map_objects_x">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="icon">
+<action name="action_snap_map_objects_x">
+    <property name="checkable">
+     <bool>true</bool>
+    </property>
+    <property name="checked">
+     <bool>true</bool>
+    </property>
+    <property name="icon">
     <iconset resource="resources.qrc">
      <normaloff>:/icons/rsc/icons/Snap_Object_X.png</normaloff>:/icons/rsc/icons/Snap_Object_X.png</iconset>
    </property>
@@ -741,11 +747,14 @@
     <string>Ctrl+I</string>
    </property>
   </action>
-  <action name="action_snap_collision_objects_on_y">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="icon">
+<action name="action_snap_collision_objects_on_y">
+    <property name="checkable">
+     <bool>true</bool>
+    </property>
+    <property name="checked">
+     <bool>true</bool>
+    </property>
+    <property name="icon">
     <iconset resource="resources.qrc">
      <normaloff>:/icons/rsc/icons/Snap_Line_Y.png</normaloff>:/icons/rsc/icons/Snap_Line_Y.png</iconset>
    </property>
@@ -759,11 +768,14 @@
     <bool>true</bool>
    </property>
   </action>
-  <action name="action_snap_map_objects_y">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="icon">
+<action name="action_snap_map_objects_y">
+    <property name="checkable">
+     <bool>true</bool>
+    </property>
+    <property name="checked">
+     <bool>true</bool>
+    </property>
+    <property name="icon">
     <iconset resource="resources.qrc">
      <normaloff>:/icons/rsc/icons/Snap_Object_Y.png</normaloff>:/icons/rsc/icons/Snap_Object_Y.png</iconset>
    </property>
