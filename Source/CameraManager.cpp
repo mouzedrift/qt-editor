@@ -10,6 +10,7 @@
 #include "CameraGraphicsItem.hpp"
 #include "SelectionSaver.hpp"
 #include "ResizeableRectItem.hpp"
+#include "GeneratedCameraBackground.hpp"
 
 static QPixmap Base64ToPixmap(const std::string& s)
 {
@@ -534,6 +535,60 @@ void CameraManager::on_btnExportImage_clicked()
             camToExport.save(cameraSaveFileName);
         }
     }
+}
+
+void CameraManager::on_btnExportAll_clicked()
+{
+    QString dir = QFileDialog::getExistingDirectory(this, tr("Select directory to export all camera images"), "",
+        QFileDialog::ShowDirsOnly | QFileDialog::DontResolveSymlinks | QFileDialog::DontUseNativeDialog);
+    if (dir.isEmpty())
+    {
+        return;
+    }
+
+    const auto& cameras = mTab->GetModel().GetCameras();
+    if (cameras.empty())
+    {
+        QMessageBox::information(this, "Export All", "No cameras found in this path.");
+        return;
+    }
+
+    int exportedCount = 0;
+    for (const auto& pCam : cameras)
+    {
+        const QString baseName = pCam->mName.empty() ? QString("cam_%1_%2").arg(pCam->mX).arg(pCam->mY) : QString::fromStdString(pCam->mName);
+        QString filePath = dir + "/" + baseName + ".png";
+
+        QPixmap img;
+        bool hasImage = false;
+
+        if (!pCam->mCameraImageandLayers.mCameraImage.empty())
+        {
+            img = Base64ToPixmap(pCam->mCameraImageandLayers.mCameraImage);
+            hasImage = !img.isNull();
+        }
+        else if (pCam->mGenerateBackground)
+        {
+            // Render the baked background for empty cameras ticked for generation
+            QImage baked = RenderGeneratedCameraBackground(mTab->GetModel(), *pCam);
+            img = QPixmap::fromImage(baked);
+            hasImage = !img.isNull();
+        }
+
+        if (hasImage)
+        {
+            if (ui->radioButton_640x480->isChecked())
+            {
+                img = img.scaled(640, 480);
+            }
+            if (img.save(filePath))
+            {
+                exportedCount++;
+            }
+        }
+    }
+
+    QMessageBox::information(this, "Export All", QString("Exported %1 camera image(s) to %2").arg(exportedCount).arg(dir));
 }
 
 void CameraManager::on_btnSelectImage_clicked()

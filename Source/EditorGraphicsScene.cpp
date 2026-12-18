@@ -164,15 +164,16 @@ void EditorGraphicsScene::mousePressEvent(QGraphicsSceneMouseEvent* pEvent)
         // Clicking the "generate background" checkbox painted on an empty
         // camera toggles baking for that camera instead of starting a
         // selection/drag.
-        if (auto* pCamItem = qgraphicsitem_cast<CameraGraphicsItem*>(itemAt(pEvent->scenePos(), QTransform())))
-        {
-            if (pCamItem->IsEmptyCamera() && pCamItem->GenerateBackgroundHitRect().contains(pEvent->scenePos()))
+if (auto* pCamItem = qgraphicsitem_cast<CameraGraphicsItem*>(itemAt(pEvent->scenePos(), QTransform())))
             {
-                mTab->AddCommand(new SetGenerateBackgroundCommand(pCamItem));
-                pEvent->accept();
-                return;
+                if (pCamItem->IsEmptyCamera() && pCamItem->GenerateBackgroundHitRect().contains(pEvent->scenePos()))
+                {
+                    mTab->AddCommand(new SetGenerateBackgroundCommand(pCamItem));
+                    mTab->UpdatePredictedCameraIds();
+                    pEvent->accept();
+                    return;
+                }
             }
-        }
 
         mLeftButtonDown = true;
 

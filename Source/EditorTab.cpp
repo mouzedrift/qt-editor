@@ -12,6 +12,8 @@
 #include <QMenu>
 #include <QStatusBar>
 #include <QFileDialog>
+#include <set>
+#include <map>
 #include "ResizeableArrowItem.hpp"
 #include "ResizeableRectItem.hpp"
 #include "CameraGraphicsItem.hpp"
@@ -373,6 +375,11 @@ EditorTab::EditorTab(QTabWidget* aParent, UP_Model model, QString jsonFileName, 
 
     connect(&mUndoStack, &QUndoStack::cleanChanged, this, &EditorTab::cleanChanged);
 
+    connect(&mUndoStack, &QUndoStack::indexChanged, this, [this](int)
+    {
+        UpdatePredictedCameraIds();
+    });
+
     iZoomLevel = 1.0f;
     for (int i = 0; i < 2; ++i)
     {
@@ -392,12 +399,21 @@ EditorTab::EditorTab(QTabWidget* aParent, UP_Model model, QString jsonFileName, 
 
     const MapInfo& mapInfo = mModel->GetMapInfo();
 
+    // Pre-compute predicted camIds for baked cameras (same logic as GenerateMissingCameraBackgrounds)
+    std::map<Camera*, int> predictedCamIds = CalculatePredictedCamIds();
+
     for (int x = 0; x < mapInfo.mXSize; x++)
     {
         for (int y = 0; y < mapInfo.mYSize; y++)
         {
             Camera* pCam = mModel->CameraAt(x, y);
-            auto pCameraGraphicsItem = MakeCameraGraphicsItem(pCam, mapInfo.mXGridSize * x, y *  mapInfo.mYGridSize, mapInfo.mXGridSize, mapInfo.mYGridSize);
+            int predictedCamId = -1;
+            auto it = predictedCamIds.find(pCam);
+            if (it != predictedCamIds.end())
+            {
+                predictedCamId = it->second;
+            }
+            auto pCameraGraphicsItem = MakeCameraGraphicsItem(pCam, mapInfo.mXGridSize * x, y *  mapInfo.mYGridSize, mapInfo.mXGridSize, mapInfo.mYGridSize, predictedCamId);
             mScene->addItem(pCameraGraphicsItem);
 
             if (pCam)
@@ -446,9 +462,11 @@ ResizeableArrowItem* EditorTab::MakeResizeableArrowItem(CollisionObject* pCollis
     return new ResizeableArrowItem(ui->graphicsView, pCollisionObject, *static_cast<PropertyTreeWidget*>(ui->treeWidget), mScene->GetTransparencySettings().CollisionTransparency(), mSnapSettings, *this);
 }
 
-CameraGraphicsItem* EditorTab::MakeCameraGraphicsItem(Camera* pCamera, int x, int y, int w, int h)
+CameraGraphicsItem* EditorTab::MakeCameraGraphicsItem(Camera* pCamera, int x, int y, int w, int h, int predictedCamId)
 {
-    return new CameraGraphicsItem(pCamera, x, y, w, h, mScene->GetTransparencySettings().CameraTransparency());
+    const int pathIdShifted = mModel->GetMapInfo().mPathId * 100;
+    std::string levelPrefix = mModel->GetMapInfo().mPathBnd.substr(0, 2);
+    return new CameraGraphicsItem(pCamera, x, y, w, h, mScene->GetTransparencySettings().CameraTransparency(), pathIdShifted, predictedCamId, levelPrefix);
 }
 
 void EditorTab::SyncPropertyEditor()
@@ -941,4 +959,75 @@ int EditorTab::SnapY(bool enabled, int y)
         y = (y / yGridSize) * yGridSize;
     }
     return y;
+}
+
+std::map<Camera*, int> EditorTab::CalculatePredictedCamIds()
+{
+    std::set<int> usedCamIds;
+    for (const auto& cam : mModel->GetCameras())
+    {
+        const int camId = CamIdFromCamName(cam->mName);
+        if (camId >= 0)
+        {
+            usedCamIds.insert(camId);
+        }
+        else if (cam->mId != 0)
+        {
+            usedCamIds.insert(cam->mId % 100);
+        }
+    }
+
+    // Deterministic allocation order: sort by Y then X
+    std::vector<Camera*> camerasForAllocation;
+    camerasForAllocation.reserve(mModel->GetCameras().size());
+    for (const auto& cam : mModel->GetCameras())
+    {
+        camerasForAllocation.push_back(cam.get());
+    }
+    std::sort(camerasForAllocation.begin(), camerasForAllocation.end(), [](const Camera* a, const Camera* b) {
+        return a->mY != b->mY ? a->mY < b->mY : a->mX < b->mX;
+    });
+
+    std::map<Camera*, int> predictedCamIds;
+    for (Camera* pCam : camerasForAllocation)
+    {
+        if (pCam->mGenerateBackground && pCam->mCameraImageandLayers.mCameraImage.empty())
+        {
+            int freeCamId = -1;
+            for (int i = 0; i < 100; i++)
+            {
+                if (usedCamIds.find(i) == usedCamIds.end())
+                {
+                    freeCamId = i;
+                    break;
+                }
+            }
+            if (freeCamId != -1)
+            {
+                usedCamIds.insert(freeCamId);
+                predictedCamIds[pCam] = freeCamId;
+            }
+        }
+    }
+    return predictedCamIds;
+}
+
+void EditorTab::UpdatePredictedCameraIds()
+{
+    std::map<Camera*, int> predictedCamIds = CalculatePredictedCamIds();
+    
+    // Update all CameraGraphicsItems in the scene
+    for (QGraphicsItem* item : mScene->items())
+    {
+        if (auto* pCamItem = qgraphicsitem_cast<CameraGraphicsItem*>(item))
+        {
+            Camera* pCam = pCamItem->GetCamera();
+            if (pCam)
+            {
+                auto it = predictedCamIds.find(pCam);
+                int predictedId = (it != predictedCamIds.end()) ? it->second : -1;
+                pCamItem->SetPredictedCamId(predictedId);
+            }
+        }
+    }
 }

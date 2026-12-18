@@ -4,7 +4,7 @@
 #include "Model.hpp"
 #include "IGraphicsItem.hpp"
 
-CameraGraphicsItem::CameraGraphicsItem(Camera* pCamera, int xpos, int ypos, int width, int height, int transparency) : QGraphicsRectItem(xpos, ypos, width, height), mCamera(pCamera)
+CameraGraphicsItem::CameraGraphicsItem(Camera* pCamera, int xpos, int ypos, int width, int height, int transparency, int pathIdShifted, int predictedCamId, const std::string& levelPrefix) : QGraphicsRectItem(xpos, ypos, width, height), mCamera(pCamera), mPathIdShifted(pathIdShifted), mPredictedCamId(predictedCamId), mLevelPrefix(levelPrefix)
 {
     QPen pen;
     pen.setWidth(2);
@@ -94,6 +94,40 @@ void CameraGraphicsItem::paint(QPainter* aPainter, const QStyleOptionGraphicsIte
         const QRect textRect = QRect(rect().x() + 10, rect().y() + 10, 80, 20);
         aPainter->drawRect(textRect);
         aPainter->drawText(textRect, Qt::AlignCenter, mCamera->mName.c_str());
+    }
+    else if (mCamera && IsEmptyCamera())
+    {
+        // Show camera ID for cameras with mId set or baked cameras with predicted ID
+        aPainter->setBrush(QBrush(QColor::fromRgb(240, 240, 240)));
+        aPainter->setPen(Qt::black);
+        aPainter->setOpacity(0.8);
+
+        QString idText;
+        if (mCamera->mId != 0)
+        {
+            idText = QString("ID: %1").arg(mCamera->mId);
+        }
+        else if (mCamera->mGenerateBackground && mPredictedCamId >= 0)
+        {
+            // Show predicted full export ID in camera name format (e.g., R1P01C04)
+            int fullId = mPathIdShifted + mPredictedCamId;
+            int pathId = fullId / 100;
+            int camId = fullId % 100;
+            QString level = QString::fromStdString(mLevelPrefix);
+            idText = QString("%1P%2C%3").arg(level).arg(pathId, 2, 10, QChar('0')).arg(camId, 2, 10, QChar('0'));
+        }
+        else
+        {
+            // Completely empty non-baked cameras show nothing (just the checkbox)
+            idText = "";
+        }
+
+        if (!idText.isEmpty())
+        {
+            const QRect textRect = QRect(rect().x() + 10, rect().y() + 10, 100, 20);
+            aPainter->drawRect(textRect);
+            aPainter->drawText(textRect, Qt::AlignCenter, idText);
+        }
     }
 
     // Draw the "generate background on export" checkbox for empty cameras, in

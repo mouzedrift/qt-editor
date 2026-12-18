@@ -76,7 +76,7 @@ public:
 
     ResizeableRectItem* MakeResizeableRectItem(MapObject* pMapObject);
     ResizeableArrowItem* MakeResizeableArrowItem(CollisionObject* pCollisionObject);
-    CameraGraphicsItem* MakeCameraGraphicsItem(Camera* pCamera, int x, int y, int w, int h);
+    CameraGraphicsItem* MakeCameraGraphicsItem(Camera* pCamera, int x, int y, int w, int h, int predictedCamId = -1);
 
     CameraManager* GetCameraManagerDialog()
     {
@@ -95,6 +95,11 @@ public:
     void Cut(ClipBoard& clipBoard);
     void Copy(ClipBoard& clipBoard);
     void Paste(ClipBoard& clipBoard);
+
+    void UpdatePredictedCameraIds();
+
+private:
+    std::map<Camera*, int> CalculatePredictedCamIds();
 
 signals:
     void CleanChanged();

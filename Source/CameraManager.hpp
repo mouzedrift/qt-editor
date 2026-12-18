@@ -35,6 +35,8 @@ private slots:
 
     void on_btnDeleteCamera_clicked();
 
+    void on_btnExportAll_clicked();
+
     void on_lstCameras_itemSelectionChanged();
 
 

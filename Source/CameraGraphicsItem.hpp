@@ -10,7 +10,7 @@ struct Camera;
 class CameraGraphicsItem final : public QGraphicsRectItem
 {
 public:
-    CameraGraphicsItem(Camera* pCamera, int xpos, int ypos, int width, int height, int transparency);
+    CameraGraphicsItem(Camera* pCamera, int xpos, int ypos, int width, int height, int transparency, int pathIdShifted = 0, int predictedCamId = -1, const std::string& levelPrefix = "");
     void paint(QPainter* aPainter, const QStyleOptionGraphicsItem* aOption, QWidget* aWidget) override;
 
     const Camera* GetCamera() const
@@ -26,6 +26,12 @@ public:
     void SetImage(QPixmap image)
     {
         mImages.mCamera = image;
+    }
+    
+    void SetPredictedCamId(int camId)
+    {
+        mPredictedCamId = camId;
+        update();
     }
 
     // Scene-space rect a camera's 640x240 image is drawn into / corresponds to
@@ -57,6 +63,9 @@ private:
     void UpdateCheckBoxHovered(const QPointF& pos);
 
     Camera* mCamera = nullptr;
+    int mPathIdShifted = 0;
+    int mPredictedCamId = -1;
+    std::string mLevelPrefix;
     bool mCheckBoxHovered = false;
     struct Images final
     {

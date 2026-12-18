@@ -257,29 +257,36 @@
        </property>
       </widget>
      </item>
-     <item alignment="Qt::AlignBottom">
-      <widget class="QPushButton" name="btnSetCameraId">
-       <property name="text">
-        <string>Set camera id</string>
-       </property>
-      </widget>
-     </item>
+<item alignment="Qt::AlignBottom">
+       <widget class="QPushButton" name="btnSetCameraId">
+        <property name="text">
+         <string>Set camera id</string>
+        </property>
+       </widget>
+      </item>
       <item alignment="Qt::AlignBottom">
        <widget class="QSpinBox" name="spnCameraId"/>
       </item>
-     <item alignment="Qt::AlignBottom">
-      <widget class="QDialogButtonBox" name="buttonBox">
-       <property name="sizePolicy">
-        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-         <horstretch>0</horstretch>
-         <verstretch>0</verstretch>
-        </sizepolicy>
-       </property>
-       <property name="standardButtons">
-        <set>QDialogButtonBox::Close</set>
-       </property>
-      </widget>
-     </item>
+      <item alignment="Qt::AlignBottom">
+       <widget class="QPushButton" name="btnExportAll">
+        <property name="text">
+         <string>Export All Images</string>
+        </property>
+       </widget>
+      </item>
+      <item alignment="Qt::AlignBottom">
+       <widget class="QDialogButtonBox" name="buttonBox">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="standardButtons">
+         <set>QDialogButtonBox::Close</set>
+        </property>
+       </widget>
+      </item>
     </layout>
    </item>
   </layout>
