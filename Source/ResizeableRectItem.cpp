@@ -1,4 +1,5 @@
 #include "ResizeableRectItem.hpp"
+#include "ResizeableArrowItem.hpp"
 #include <QGraphicsSceneMouseEvent>
 #include <QGraphicsSceneMoveEvent>
 #include <QPainter>
@@ -69,6 +70,10 @@ void ResizeableRectItem::mouseMoveEvent( QGraphicsSceneMouseEvent* aEvent )
     
     const auto w = curRect.width();
     const auto h = curRect.height();
+    // Capture raw position before snap/truncation
+    const qreal rawX = curRect.x();
+    const qreal rawY = curRect.y();
+    
     curRect.setX(mPointSnapper.SnapX(mSnapSettings.MapObjectSnapping().mSnapX, curRect.x()));
     curRect.setWidth(w);
 
@@ -77,6 +82,29 @@ void ResizeableRectItem::mouseMoveEvent( QGraphicsSceneMouseEvent* aEvent )
 
     curRect = curRect.normalized();
     SetRect(curRect);
+
+    // Multi-select: apply snap/truncation delta to other selected items to keep them aligned
+    const bool multiSelect = scene() && scene()->selectedItems().size() > 1;
+    if (multiSelect)
+    {
+        qreal dx = curRect.x() - rawX;
+        qreal dy = curRect.y() - rawY;
+        if (dx != 0 || dy != 0)
+        {
+            for (QGraphicsItem* item : scene()->selectedItems())
+            {
+                if (item == this) continue;
+                if (auto* pRect = qgraphicsitem_cast<ResizeableRectItem*>(item))
+                {
+                    pRect->SetRect(pRect->CurrentRect().translated(dx, dy));
+                }
+                else if (auto* pLine = qgraphicsitem_cast<ResizeableArrowItem*>(item))
+                {
+                    pLine->Translate(dx, dy);
+                }
+            }
+        }
+    }
 }
 
 void ResizeableRectItem::mouseReleaseEvent( QGraphicsSceneMouseEvent* aEvent )

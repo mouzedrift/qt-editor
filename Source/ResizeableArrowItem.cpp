@@ -1,4 +1,5 @@
 #include "ResizeableArrowItem.hpp"
+#include "ResizeableRectItem.hpp"
 #include <QCursor>
 #include <QPainter>
 #include <QStyleOptionGraphicsItem>
@@ -295,6 +296,14 @@ QLineF ResizeableArrowItem::SaveLine() const
 void ResizeableArrowItem::RestoreLine(const QLineF& line)
 {
     setLine(line);
+    PosOrLineChanged();
+}
+
+void ResizeableArrowItem::Translate(qreal dx, qreal dy)
+{
+    QLineF curLine = line();
+    curLine.translate(dx, dy);
+    setLine(curLine);
     PosOrLineChanged();
 }
 

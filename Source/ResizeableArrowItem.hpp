@@ -17,6 +17,7 @@ public:
     int type() const override { return Type; }
     QLineF SaveLine() const;
     void RestoreLine(const QLineF& line);
+    void Translate(qreal dx, qreal dy);
     CollisionObject* GetCollisionItem() const { return mLine; }
 
     void SyncInternalObject() override
